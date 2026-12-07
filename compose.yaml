@@ -1,0 +1,236 @@
+name: paymentagent
+
+x-application-logging: &application-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  public-api:
+    build:
+      context: ./services/PublicApi
+    logging: *application-logging
+    init: true
+    ports:
+      - "127.0.0.1:5000:8080"
+
+  admin-web:
+    build:
+      context: ./services/AdminWeb
+    logging: *application-logging
+    init: true
+    ports:
+      - "127.0.0.1:5001:8080"
+
+  order-management:
+    build:
+      context: ./services/OrderManagement
+    logging: *application-logging
+    init: true
+
+  policy-management:
+    build:
+      context: ./services/PolicyManagement
+    logging: *application-logging
+    init: true
+
+  common:
+    build:
+      context: ./services/Common
+    logging: *application-logging
+    init: true
+
+  notification:
+    build:
+      context: ./services/Notification
+    logging: *application-logging
+    init: true
+
+  identity-provider:
+    build:
+      context: ./services/IdentityProvider
+    logging: *application-logging
+    init: true
+
+  jobs-and-reporting:
+    build:
+      context: ./services/JobsAndReporting
+    logging: *application-logging
+    init: true
+
+  bank-integration:
+    build:
+      context: ./services/BankIntegration
+    logging: *application-logging
+    init: true
+    environment:
+      Banks__bank-a: http://bank-a-acl:8080/
+      Banks__bank-b: http://bank-b-acl:8080/
+
+  bank-a-acl:
+    build:
+      context: ./services/banks/BankA.Acl
+    logging: *application-logging
+    init: true
+    environment:
+      Simulator__BaseUrl: http://bank-a-simulator:8080/
+
+  bank-b-acl:
+    build:
+      context: ./services/banks/BankB.Acl
+    logging: *application-logging
+    init: true
+    environment:
+      Simulator__BaseUrl: http://bank-b-simulator:8080/
+
+  bank-a-simulator:
+    build:
+      context: ./services/banks/BankA.Simulator
+    logging: *application-logging
+    init: true
+
+  bank-b-simulator:
+    build:
+      context: ./services/banks/BankB.Simulator
+    logging: *application-logging
+    init: true
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.2.2
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      xpack.ml.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    mem_limit: 1536m
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    logging: *application-logging
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=5s"]
+      interval: 10s
+      timeout: 8s
+      start_period: 30s
+      retries: 30
+
+  observability-setup:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.2.2
+    entrypoint: ["/bin/bash", "/setup/setup.sh"]
+    volumes:
+      - ./observability/elasticsearch:/setup:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    logging: *application-logging
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.2.2
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      TELEMETRY_ENABLED: "false"
+    ports:
+      - "127.0.0.1:5601:5601"
+    volumes:
+      - kibana-data:/usr/share/kibana/data
+      - ./observability/kibana/setup.mjs:/usr/share/kibana/setup.mjs:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    logging: *application-logging
+    healthcheck:
+      test:
+        - CMD
+        - /usr/share/kibana/node/glibc-217/bin/node
+        - -e
+        - "fetch('http://127.0.0.1:5601/api/status').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 8s
+      start_period: 60s
+      retries: 30
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:9.2.2
+    user: "0:0"
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./observability/filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - filebeat-data:/usr/share/filebeat/data
+    depends_on:
+      observability-setup:
+        condition: service_completed_successfully
+    logging: *application-logging
+    healthcheck:
+      test: ["CMD", "filebeat", "-e", "test", "output", "--strict.perms=false", "--path.data", "/tmp/filebeat-health"]
+      interval: 30s
+      timeout: 45s
+      start_period: 30s
+      retries: 10
+
+  redis:
+    image: redis:8.2.1-bookworm
+    profiles: [infra]
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  kafka:
+    image: apache/kafka:4.0.0
+    profiles: [infra]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    volumes:
+      - kafka-data:/tmp/kraft-combined-logs
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "localhost:9092"]
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+      retries: 12
+
+  postgres:
+    image: postgres:17.6-bookworm
+    profiles: [infra]
+    environment:
+      POSTGRES_USER: devinfra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only-change-me}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devinfra -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  elasticsearch-data:
+  kibana-data:
+  filebeat-data:
+  redis-data:
+  kafka-data:
+  postgres-data:

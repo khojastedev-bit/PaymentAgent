@@ -1,0 +1,10 @@
+services:
+  jobs-and-reporting:
+    build:
+      context: .
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    init: true

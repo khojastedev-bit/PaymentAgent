@@ -1,0 +1,14 @@
+services:
+  bank-a-acl:
+    build:
+      context: .
+    environment:
+      Simulator__BaseUrl: http://bank-a-simulator:8080/
+    ports:
+      - "127.0.0.1::8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    init: true

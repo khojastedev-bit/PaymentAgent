@@ -1,0 +1,47 @@
+filebeat.inputs:
+  - type: filestream
+    id: paymentagent-docker-stdout
+    enabled: true
+    paths:
+      - /var/lib/docker/containers/*/*-json.log*
+    prospector.scanner.fingerprint.length: 64
+    parsers:
+      - container:
+          stream: stdout
+          format: docker
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          expand_keys: true
+          add_error_key: true
+
+processors:
+  - drop_event:
+      when:
+        not:
+          equals:
+            event.dataset: paymentagent.application
+  - copy_fields:
+      fields:
+        - from: event.id
+          to: "@metadata._id"
+      ignore_missing: false
+      fail_on_error: true
+
+queue.disk:
+  max_size: 512MB
+
+setup.ilm.enabled: false
+setup.template.enabled: false
+setup.kibana.host: http://kibana:5601
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: paymentagent-logs
+  bulk_max_size: 256
+
+logging.level: info
+logging.to_files: false
+logging.to_stderr: true
+logging.metrics.enabled: false
+monitoring.enabled: false

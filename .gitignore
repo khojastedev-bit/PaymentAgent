@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+.env
+artifacts/
+**/__pycache__/
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+*.log
