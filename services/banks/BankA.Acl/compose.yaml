@@ -3,6 +3,8 @@ services:
     build:
       context: .
     environment:
+      DOTNET_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-Local}
+      ASPNETCORE_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-Local}
       Simulator__BaseUrl: http://bank-a-simulator:8080/
     ports:
       - "127.0.0.1::8080"

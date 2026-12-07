@@ -3,7 +3,8 @@ WORKDIR /src
 COPY BankB.Simulator.csproj ./
 RUN dotnet restore "BankB.Simulator.csproj"
 COPY . .
-RUN dotnet publish "BankB.Simulator.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false
+ARG SERVICE_VERSION=1.0.0
+RUN dotnet publish "BankB.Simulator.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false /p:InformationalVersion="$SERVICE_VERSION"
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS final
 USER root

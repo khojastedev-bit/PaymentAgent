@@ -6,10 +6,15 @@ x-application-logging: &application-logging
     max-size: "10m"
     max-file: "5"
 
+x-application-environment: &application-environment
+  DOTNET_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-Local}
+  ASPNETCORE_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-Local}
+
 services:
   public-api:
     build:
       context: ./services/PublicApi
+    environment: *application-environment
     logging: *application-logging
     init: true
     ports:
@@ -18,6 +23,7 @@ services:
   admin-web:
     build:
       context: ./services/AdminWeb
+    environment: *application-environment
     logging: *application-logging
     init: true
     ports:
@@ -26,36 +32,42 @@ services:
   order-management:
     build:
       context: ./services/OrderManagement
+    environment: *application-environment
     logging: *application-logging
     init: true
 
   policy-management:
     build:
       context: ./services/PolicyManagement
+    environment: *application-environment
     logging: *application-logging
     init: true
 
   common:
     build:
       context: ./services/Common
+    environment: *application-environment
     logging: *application-logging
     init: true
 
   notification:
     build:
       context: ./services/Notification
+    environment: *application-environment
     logging: *application-logging
     init: true
 
   identity-provider:
     build:
       context: ./services/IdentityProvider
+    environment: *application-environment
     logging: *application-logging
     init: true
 
   jobs-and-reporting:
     build:
       context: ./services/JobsAndReporting
+    environment: *application-environment
     logging: *application-logging
     init: true
 
@@ -65,6 +77,7 @@ services:
     logging: *application-logging
     init: true
     environment:
+      <<: *application-environment
       Banks__bank-a: http://bank-a-acl:8080/
       Banks__bank-b: http://bank-b-acl:8080/
 
@@ -74,6 +87,7 @@ services:
     logging: *application-logging
     init: true
     environment:
+      <<: *application-environment
       Simulator__BaseUrl: http://bank-a-simulator:8080/
 
   bank-b-acl:
@@ -82,17 +96,20 @@ services:
     logging: *application-logging
     init: true
     environment:
+      <<: *application-environment
       Simulator__BaseUrl: http://bank-b-simulator:8080/
 
   bank-a-simulator:
     build:
       context: ./services/banks/BankA.Simulator
+    environment: *application-environment
     logging: *application-logging
     init: true
 
   bank-b-simulator:
     build:
       context: ./services/banks/BankB.Simulator
+    environment: *application-environment
     logging: *application-logging
     init: true
 

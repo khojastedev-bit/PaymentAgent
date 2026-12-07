@@ -1,0 +1,80 @@
+[
+  {
+    "id": "public-api",
+    "path": "services/PublicApi",
+    "project": "PublicApi",
+    "http": true
+  },
+  {
+    "id": "admin-web",
+    "path": "services/AdminWeb",
+    "project": "AdminWeb",
+    "http": true
+  },
+  {
+    "id": "order-management",
+    "path": "services/OrderManagement",
+    "project": "OrderManagement",
+    "http": true
+  },
+  {
+    "id": "policy-management",
+    "path": "services/PolicyManagement",
+    "project": "PolicyManagement",
+    "http": true
+  },
+  {
+    "id": "common",
+    "path": "services/Common",
+    "project": "Common",
+    "http": true
+  },
+  {
+    "id": "notification",
+    "path": "services/Notification",
+    "project": "Notification",
+    "http": true
+  },
+  {
+    "id": "identity-provider",
+    "path": "services/IdentityProvider",
+    "project": "IdentityProvider",
+    "http": true
+  },
+  {
+    "id": "jobs-and-reporting",
+    "path": "services/JobsAndReporting",
+    "project": "JobsAndReporting",
+    "http": false
+  },
+  {
+    "id": "bank-integration",
+    "path": "services/BankIntegration",
+    "project": "BankIntegration",
+    "http": true
+  },
+  {
+    "id": "bank-a-acl",
+    "path": "services/banks/BankA.Acl",
+    "project": "BankA.Acl",
+    "http": true
+  },
+  {
+    "id": "bank-b-acl",
+    "path": "services/banks/BankB.Acl",
+    "project": "BankB.Acl",
+    "http": true
+  },
+  {
+    "id": "bank-a-simulator",
+    "path": "services/banks/BankA.Simulator",
+    "project": "BankA.Simulator",
+    "http": true
+  },
+  {
+    "id": "bank-b-simulator",
+    "path": "services/banks/BankB.Simulator",
+    "project": "BankB.Simulator",
+    "http": true
+  }
+]

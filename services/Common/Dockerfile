@@ -3,7 +3,8 @@ WORKDIR /src
 COPY Common.csproj ./
 RUN dotnet restore "Common.csproj"
 COPY . .
-RUN dotnet publish "Common.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false
+ARG SERVICE_VERSION=1.0.0
+RUN dotnet publish "Common.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false /p:InformationalVersion="$SERVICE_VERSION"
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS final
 USER root

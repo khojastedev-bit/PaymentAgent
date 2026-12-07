@@ -1,0 +1,102 @@
+name: Reusable service pipeline
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        required: true
+        type: string
+      environment:
+        required: true
+        type: string
+
+jobs:
+  image:
+    name: Build, verify and publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.environment }}
+    concurrency:
+      group: image-${{ inputs.service }}-${{ inputs.environment }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'release' }}
+      cancel-in-progress: ${{ inputs.environment == 'local' }}
+    env:
+      SERVICE_ID: ${{ inputs.service }}
+      PIPELINE_ENVIRONMENT: ${{ inputs.environment }}
+      CONFIGURED_DOTNET_ENVIRONMENT: ${{ vars.DOTNET_ENVIRONMENT }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Validate service and environment
+        id: settings
+        run: python scripts/ci-service.py settings --service "$SERVICE_ID" --environment "$PIPELINE_ENVIRONMENT"
+      - name: Verify publishing policy
+        run: python scripts/ci-policy-smoke.py
+      - name: Verify observability templates
+        shell: pwsh
+        run: ./scripts/sync-observability.ps1 -Check
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore and build
+        env:
+          PROJECT_FILE: ${{ steps.settings.outputs.project_file }}
+        run: |
+          dotnet restore "$PROJECT_FILE"
+          dotnet build "$PROJECT_FILE" --configuration Release --no-restore
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Build the image to verify
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: ${{ steps.settings.outputs.context }}
+          load: true
+          push: false
+          tags: ${{ steps.settings.outputs.local_image }}
+          build-args: SERVICE_VERSION=${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ github.sha }}
+          cache-from: type=gha,scope=${{ inputs.service }}
+          cache-to: type=gha,mode=max,scope=${{ inputs.service }}
+      - name: Verify the running service and JSON logs
+        env:
+          LOCAL_IMAGE: ${{ steps.settings.outputs.local_image }}
+          REVISION: ${{ github.sha }}
+        run: python scripts/ci-service.py smoke --service "$SERVICE_ID" --environment "$PIPELINE_ENVIRONMENT" --image "$LOCAL_IMAGE" --revision "$REVISION"
+      - name: Log in to GitHub Container Registry
+        if: steps.settings.outputs.publish == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the verified image
+        if: steps.settings.outputs.publish == 'true'
+        env:
+          LOCAL_IMAGE: ${{ steps.settings.outputs.local_image }}
+          PUBLISHED_IMAGE: ${{ steps.settings.outputs.published_image }}
+        run: |
+          docker tag "$LOCAL_IMAGE" "$PUBLISHED_IMAGE"
+          docker push "$PUBLISHED_IMAGE"
+      - name: Record image identity
+        env:
+          LOCAL_IMAGE: ${{ steps.settings.outputs.local_image }}
+          PUBLISHED_IMAGE: ${{ steps.settings.outputs.published_image }}
+          PUBLISH_IMAGE: ${{ steps.settings.outputs.publish }}
+        run: python scripts/ci-service.py record --service "$SERVICE_ID" --environment "$PIPELINE_ENVIRONMENT" --image "$LOCAL_IMAGE"
+      - name: Upload image manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ inputs.service }}-${{ inputs.environment }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/ci/${{ inputs.service }}/${{ inputs.environment }}/image.json
+          if-no-files-found: error
+          retention-days: 7

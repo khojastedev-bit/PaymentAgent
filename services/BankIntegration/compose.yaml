@@ -3,6 +3,8 @@ services:
     build:
       context: .
     environment:
+      DOTNET_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-Local}
+      ASPNETCORE_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-Local}
       Banks__bank-a: http://bank-a-acl:8080/
       Banks__bank-b: http://bank-b-acl:8080/
     ports:

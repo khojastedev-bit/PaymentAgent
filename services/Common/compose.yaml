@@ -1,5 +1,8 @@
 services:
   common:
+    environment:
+      DOTNET_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-Local}
+      ASPNETCORE_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-Local}
     build:
       context: .
     ports:

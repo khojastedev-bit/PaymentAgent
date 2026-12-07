@@ -1,0 +1,54 @@
+name: BankB.Acl
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'services/banks/BankB.Acl/**'
+      - '.github/workflows/bank-b-acl.yml'
+      - '.github/workflows/_service-pipeline.yml'
+      - 'ci/**'
+      - 'scripts/ci-*.py'
+      - 'scripts/sync-observability.ps1'
+      - 'observability/dotnet/**'
+      - 'compose.yaml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'services/banks/BankB.Acl/**'
+      - '.github/workflows/bank-b-acl.yml'
+      - '.github/workflows/_service-pipeline.yml'
+      - 'ci/**'
+      - 'scripts/ci-*.py'
+      - 'scripts/sync-observability.ps1'
+      - 'observability/dotnet/**'
+      - 'compose.yaml'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Image build environment; application deployment is separate
+        type: choice
+        required: true
+        default: local
+        options: [local, develop, stage, Preproduction, Production]
+
+permissions: {}
+
+jobs:
+  validation:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && inputs.environment == 'local'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_service-pipeline.yml
+    with:
+      service: bank-b-acl
+      environment: local
+  publication:
+    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.environment != 'local')
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_service-pipeline.yml
+    with:
+      service: bank-b-acl
+      environment: ${{ github.event_name == 'pull_request' && 'local' || github.event_name == 'workflow_dispatch' && inputs.environment || github.ref_name == 'develop' && 'develop' || 'stage' }}

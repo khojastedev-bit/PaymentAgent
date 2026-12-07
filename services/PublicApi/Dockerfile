@@ -3,7 +3,8 @@ WORKDIR /src
 COPY PublicApi.csproj ./
 RUN dotnet restore "PublicApi.csproj"
 COPY . .
-RUN dotnet publish "PublicApi.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false
+ARG SERVICE_VERSION=1.0.0
+RUN dotnet publish "PublicApi.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false /p:InformationalVersion="$SERVICE_VERSION"
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS final
 USER root

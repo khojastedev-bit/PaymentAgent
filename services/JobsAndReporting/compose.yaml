@@ -1,5 +1,8 @@
 services:
   jobs-and-reporting:
+    environment:
+      DOTNET_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-Local}
+      ASPNETCORE_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-Local}
     build:
       context: .
     logging:

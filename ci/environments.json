@@ -1,0 +1,41 @@
+{
+  "local": {
+    "dotnet_environment": "Local",
+    "publish": false,
+    "branches": [],
+    "manual_only": false
+  },
+  "develop": {
+    "dotnet_environment": "Development",
+    "publish": true,
+    "branches": [
+      "develop",
+      "main"
+    ],
+    "manual_only": false
+  },
+  "stage": {
+    "dotnet_environment": "Staging",
+    "publish": true,
+    "branches": [
+      "main"
+    ],
+    "manual_only": false
+  },
+  "Preproduction": {
+    "dotnet_environment": "Preproduction",
+    "publish": true,
+    "branches": [
+      "main"
+    ],
+    "manual_only": true
+  },
+  "Production": {
+    "dotnet_environment": "Production",
+    "publish": true,
+    "branches": [
+      "main"
+    ],
+    "manual_only": true
+  }
+}

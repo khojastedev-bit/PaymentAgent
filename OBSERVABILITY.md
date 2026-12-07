@@ -172,7 +172,7 @@ powershell -NoProfile -File scripts/sync-observability.ps1 -Check
 https://github.com/khojastedev-bit/PaymentAgent.git
 ```
 
-بررسی خواندن مقصد با `git ls-remote origin` موفق بود. فایل‌های `.env`، کلیدها، لاگ‌ها، خروجی build و پوشهٔ `artifacts/` در Git نادیده گرفته می‌شوند؛ credential یا token داخل تنظیمات پروژه قرار ندارد. تغییرات این مرحله در Git محلی ثبت می‌شوند و push به GitHub انجام نمی‌شود.
+بررسی خواندن مقصد با `git ls-remote origin` موفق بود. فایل‌های `.env`، کلیدها، لاگ‌ها، خروجی build و پوشهٔ `artifacts/` در Git نادیده گرفته می‌شوند؛ credential یا token داخل تنظیمات پروژه قرار ندارد. مرحلهٔ نخست observability در کامیت محلی `2e9ad6a` ثبت شد. انتشار مخزن و پایپلاین‌های مستقل پنج‌محیطی در فاز بعد با درخواست کاربر انجام می‌شود؛ راهنما در [CI-CD.md](CI-CD.md) است.
 
 ```powershell
 git status --short

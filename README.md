@@ -6,6 +6,8 @@
 
 لاگ هر ۱۳ سرویس با Serilog، فقط با sinkهای Async و Console، به‌صورت JSON سازگار با ECS تولید می‌شود. Compose ریشه علاوه بر سرویس‌های برنامه، Elasticsearch، Kibana و Filebeat را هم اجرا می‌کند. راهنمای قرارداد لاگ، تضمین یک رویداد برای هر درخواست، نگهداری داده و تست‌ها در [OBSERVABILITY.md](OBSERVABILITY.md) است.
 
+برای هر سرویس یک GitHub Actions مستقل با پنج محیط `local`، `develop`، `stage`، `Preproduction` و `Production` وجود دارد. build، تست کانتینر و انتشار image در GHCR در [CI-CD.md](CI-CD.md) مستند شده‌اند؛ استقرار روی سرور به فاز بعد موکول شده است. پیش‌فرض محیط Compose محلی `Local` است.
+
 ## ساختار و مسئولیت‌ها
 
 | مسیر زیر `services/` | مسئولیت این فاز |

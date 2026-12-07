@@ -3,7 +3,8 @@ WORKDIR /src
 COPY JobsAndReporting.csproj ./
 RUN dotnet restore "JobsAndReporting.csproj"
 COPY . .
-RUN dotnet publish "JobsAndReporting.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false
+ARG SERVICE_VERSION=1.0.0
+RUN dotnet publish "JobsAndReporting.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false /p:InformationalVersion="$SERVICE_VERSION"
 
 FROM mcr.microsoft.com/dotnet/runtime:10.0-noble AS final
 WORKDIR /app

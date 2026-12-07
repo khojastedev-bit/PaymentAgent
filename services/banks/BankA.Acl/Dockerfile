@@ -3,7 +3,8 @@ WORKDIR /src
 COPY BankA.Acl.csproj ./
 RUN dotnet restore "BankA.Acl.csproj"
 COPY . .
-RUN dotnet publish "BankA.Acl.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false
+ARG SERVICE_VERSION=1.0.0
+RUN dotnet publish "BankA.Acl.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false /p:InformationalVersion="$SERVICE_VERSION"
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS final
 USER root
