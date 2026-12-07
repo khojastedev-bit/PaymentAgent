@@ -5,10 +5,10 @@ on:
     branches: [main, develop]
     paths:
       - 'services/banks/BankA.Acl/**'
-      - '.github/workflows/bank-a-acl.yml'
-      - '.github/workflows/_service-pipeline.yml'
+      - '.github/**'
+      - '**/*.md'
       - 'ci/**'
-      - 'scripts/ci-*.py'
+      - 'scripts/*.py'
       - 'scripts/sync-observability.ps1'
       - 'observability/dotnet/**'
       - 'compose.yaml'
@@ -16,27 +16,32 @@ on:
     branches: [main, develop]
     paths:
       - 'services/banks/BankA.Acl/**'
-      - '.github/workflows/bank-a-acl.yml'
-      - '.github/workflows/_service-pipeline.yml'
+      - '.github/**'
+      - '**/*.md'
       - 'ci/**'
-      - 'scripts/ci-*.py'
+      - 'scripts/*.py'
       - 'scripts/sync-observability.ps1'
       - 'observability/dotnet/**'
       - 'compose.yaml'
   workflow_dispatch:
     inputs:
       environment:
-        description: Image build environment; application deployment is separate
+        description: Build on develop or promote an existing release
         type: choice
         required: true
         default: local
         options: [local, develop, stage, Preproduction, Production]
 
+      release-tag:
+        description: 'Existing service/vX.Y.Z tag (required for promotion)'
+        type: string
+        default: ''
+
 permissions: {}
 
 jobs:
   validation:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && inputs.environment == 'local'
+    if: github.event_name == 'push' && github.ref_name == 'main' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && inputs.environment == 'local'
     permissions:
       contents: read
     uses: ./.github/workflows/_service-pipeline.yml
@@ -44,11 +49,12 @@ jobs:
       service: bank-a-acl
       environment: local
   publication:
-    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.environment != 'local')
+    if: github.event_name == 'push' && github.ref_name == 'develop' || github.event_name == 'workflow_dispatch' && inputs.environment != 'local'
     permissions:
-      contents: read
+      contents: write
       packages: write
     uses: ./.github/workflows/_service-pipeline.yml
     with:
       service: bank-a-acl
-      environment: ${{ github.event_name == 'pull_request' && 'local' || github.event_name == 'workflow_dispatch' && inputs.environment || github.ref_name == 'develop' && 'develop' || 'stage' }}
+      environment: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'develop' }}
+      release-tag: ${{ inputs.release-tag || '' }}

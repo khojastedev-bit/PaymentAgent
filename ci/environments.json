@@ -9,8 +9,7 @@
     "dotnet_environment": "Development",
     "publish": true,
     "branches": [
-      "develop",
-      "main"
+      "develop"
     ],
     "manual_only": false
   },
@@ -20,7 +19,7 @@
     "branches": [
       "main"
     ],
-    "manual_only": false
+    "manual_only": true
   },
   "Preproduction": {
     "dotnet_environment": "Preproduction",

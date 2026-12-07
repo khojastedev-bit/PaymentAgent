@@ -75,6 +75,12 @@ def main():
         api("PUT", path, {"deployment_branch_policy": policy})
         if branches:
             current_policies = api("GET", path + "/deployment-branch-policies?per_page=100")["branch_policies"]
+            # Migrate the earlier main/develop publication policy to develop-only builds.
+            if name == "develop" and branches == ["develop"]:
+                for item in current_policies:
+                    if item["name"] == "main" and item["type"] == "branch":
+                        api("DELETE", path + "/deployment-branch-policies/" + str(item["id"]))
+                current_policies = api("GET", path + "/deployment-branch-policies?per_page=100")["branch_policies"]
             unexpected = [item["name"] for item in current_policies
                           if item["name"] not in branches or item["type"] != "branch"]
             if unexpected:

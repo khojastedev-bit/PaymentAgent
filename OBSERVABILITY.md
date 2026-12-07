@@ -17,6 +17,30 @@ Elasticsearch, Kibana, and Filebeat all use the pinned version `9.2.2`. After El
 
 Application startup does not depend on Elastic. An Elastic outage does not stop bank diagnostics or process liveness; Filebeat handles delivery retries. Each standalone Compose file starts only its own service, whose stdout still uses JSON. Central collection is available with the root Compose stack.
 
+## Log retention and temporary archival
+
+The `log-retention` Compose service removes application events whose `@timestamp` is older than `LOG_RETENTION_SECONDS` (default **900 seconds / 15 minutes**). It runs immediately on startup and then waits `LOG_CLEANUP_INTERVAL_SECONDS` (default **30 seconds**) between completed passes. Event timestamps, including delayed Filebeat deliveries, determine expiration. This is periodic cleanup, not an exact expiry deadline: expired events can remain until the next successful pass, and longer during outages. Elasticsearch reclaims disk space later through segment merging.
+
+Set these values in the root `.env` or the environment file passed to Compose:
+
+```dotenv
+LOG_RETENTION_SECONDS=900
+LOG_CLEANUP_INTERVAL_SECONDS=30
+```
+
+To change retention and apply it to the running stack:
+
+```powershell
+docker compose up -d observability-setup log-retention
+docker compose logs --tail 10 log-retention
+```
+
+ILM uses the same retention duration after rollover to remove old indices; the worker enforces event-level expiration in the active index too. Cleanup targets only `paymentagent-logs-*`, never Kibana system indices. Failures are logged as JSON, retried on the next pass, and reflected in container health.
+
+**Archival currently means permanent deletion, with no recoverable archive.** `shortcut:` comments in `observability/retention/cleanup.mjs` and `observability/elasticsearch/setup.sh` track the debt: replace deletion with durable, verified export before deleting, and update both the worker and ILM together.
+
+This policy covers the central Elasticsearch/Kibana store. Docker stdout files still use size-based rotation and Filebeat has a bounded disk queue; these transport buffers do not have a 15-minute time-to-live and are not truncated by the worker. Strict expiry of every local copy requires a separate transport/storage policy.
+
 ## Start the stack and inspect logs
 
 From the repository root:
@@ -89,7 +113,7 @@ Events include the following fields:
 | Event identity and outcome | `event.outcome`, `event.action`, `event.id`, `event.dataset` |
 | Exception, when present | `error.type`, `error.message`, `error.stack_trace` |
 
-Trace, span, and thread information is captured when the event is created rather than on the Async sink's background formatting thread. ECS `event.duration` is measured in nanoseconds. The service version comes from `Service:Version` or the assembly informational version; `Service__Version` can override it.
+Trace, span, and thread information is captured when the event is created rather than on the Async sink's background formatting thread. ECS `event.duration` is measured in nanoseconds. The compiled semantic version is recorded in `service.version`; the source commit is recorded separately in `labels.ServiceRevision`. Runtime configuration cannot override this identity. See [VERSIONING.md](VERSIONING.md).
 
 An incoming `X-Correlation-ID` is accepted only when it has exactly one non-empty value of at most 64 characters, using ASCII letters, digits, or `-_.`. Otherwise, a new identifier is generated. The identifier is included in the response and forwarded by outgoing HttpClient calls. ASP.NET Core and HttpClient also propagate the standard W3C `traceparent` header.
 
@@ -109,7 +133,7 @@ This is not an end-to-end exactly-once guarantee. A prolonged Elasticsearch outa
 
 ## Elasticsearch lifecycle and storage
 
-`observability/elasticsearch/setup.sh` creates an index lifecycle management (ILM) policy that rolls over after one day or when a primary shard reaches 1 GB, with index deletion seven days after rollover. The write alias is `paymentagent-logs`. Local single-node development uses one shard and zero replicas.
+`observability/elasticsearch/setup.sh` creates an index lifecycle management (ILM) policy that rolls over after one day or when a primary shard reaches 1 GB, with index deletion after the configured retention duration following rollover. The periodic retention worker separately expires individual events, including those in the active index. The write alias is `paymentagent-logs`. Local single-node development uses one shard and zero replicas.
 
 The index template defines types for timestamps, durations, status codes, and other core ECS fields. `labels` and `metadata` use `flattened`, and the total field limit is 1,000 to constrain mapping growth. Filebeat's automatic template and ILM setup are disabled so it uses the configured alias instead of creating its default data stream.
 

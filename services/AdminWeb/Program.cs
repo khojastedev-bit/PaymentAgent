@@ -2,8 +2,7 @@ using AdminWeb.Components;
 using PaymentAgent.Observability;
 using Serilog;
 
-var bootstrapConfiguration = new ConfigurationBuilder().AddEnvironmentVariables().Build();
-Log.Logger = ServiceLogging.Configure(new LoggerConfiguration(), bootstrapConfiguration, "AdminWeb",
+Log.Logger = ServiceLogging.Configure(new LoggerConfiguration(), "AdminWeb",
     Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production").CreateBootstrapLogger();
 
 try
@@ -11,7 +10,7 @@ try
     var builder = WebApplication.CreateBuilder(args);
     builder.Logging.ClearProviders();
     builder.Services.AddSerilog((_, logger) =>
-        ServiceLogging.Configure(logger, builder.Configuration, "AdminWeb", builder.Environment.EnvironmentName));
+        ServiceLogging.Configure(logger, "AdminWeb", builder.Environment.EnvironmentName));
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddTransient<CorrelationHandler>();
     builder.Services.AddRazorComponents();

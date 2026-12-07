@@ -1,8 +1,7 @@
 using PaymentAgent.Observability;
 using Serilog;
 
-var bootstrapConfiguration = new ConfigurationBuilder().AddEnvironmentVariables().Build();
-Log.Logger = ServiceLogging.Configure(new LoggerConfiguration(), bootstrapConfiguration, "IdentityProvider",
+Log.Logger = ServiceLogging.Configure(new LoggerConfiguration(), "IdentityProvider",
     Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production").CreateBootstrapLogger();
 
 try
@@ -10,7 +9,7 @@ try
     var builder = WebApplication.CreateBuilder(args);
     builder.Logging.ClearProviders();
     builder.Services.AddSerilog((_, logger) =>
-        ServiceLogging.Configure(logger, builder.Configuration, "IdentityProvider", builder.Environment.EnvironmentName));
+        ServiceLogging.Configure(logger, "IdentityProvider", builder.Environment.EnvironmentName));
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddTransient<CorrelationHandler>();
     var app = builder.Build();

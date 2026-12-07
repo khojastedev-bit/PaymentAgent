@@ -134,12 +134,42 @@ services:
   observability-setup:
     image: docker.elastic.co/elasticsearch/elasticsearch:9.2.2
     entrypoint: ["/bin/bash", "/setup/setup.sh"]
+    environment:
+      LOG_RETENTION_SECONDS: ${LOG_RETENTION_SECONDS:-900}
     volumes:
       - ./observability/elasticsearch:/setup:ro
     depends_on:
       elasticsearch:
         condition: service_healthy
     logging: *application-logging
+
+  log-retention:
+    # Reuse the pinned Node runtime already shipped with Kibana.
+    image: docker.elastic.co/kibana/kibana:9.2.2
+    entrypoint: ["/usr/share/kibana/node/glibc-217/bin/node", "/retention/cleanup.mjs"]
+    environment:
+      LOG_RETENTION_SECONDS: ${LOG_RETENTION_SECONDS:-900}
+      LOG_CLEANUP_INTERVAL_SECONDS: ${LOG_CLEANUP_INTERVAL_SECONDS:-30}
+    volumes:
+      - ./observability/retention:/retention:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    restart: unless-stopped
+    depends_on:
+      observability-setup:
+        condition: service_completed_successfully
+    logging: *application-logging
+    healthcheck:
+      test: ["CMD", "/usr/share/kibana/node/glibc-217/bin/node", "/retention/cleanup.mjs", "--health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
 
   kibana:
     image: docker.elastic.co/kibana/kibana:9.2.2

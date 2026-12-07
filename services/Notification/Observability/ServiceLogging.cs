@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Reflection;
 using Elastic.CommonSchema;
 using Elastic.CommonSchema.Serilog;
-using Microsoft.Extensions.Configuration;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
@@ -11,9 +10,13 @@ namespace PaymentAgent.Observability;
 
 public static class ServiceLogging
 {
-    public static LoggerConfiguration Configure(LoggerConfiguration logger, IConfiguration configuration,
-        string serviceName, string environmentName)
+    public static LoggerConfiguration Configure(LoggerConfiguration logger, string serviceName, string environmentName)
     {
+        var informationalVersion = Assembly.GetEntryAssembly()?
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
+        var buildMetadata = informationalVersion.IndexOf('+');
+        var serviceVersion = buildMetadata < 0 ? informationalVersion : informationalVersion[..buildMetadata];
+        var sourceRevision = buildMetadata < 0 ? null : informationalVersion[(buildMetadata + 1)..];
         var formatter = new EcsTextFormatter(new EcsTextFormatterConfiguration
         {
             IncludeUser = false,
@@ -31,7 +34,7 @@ public static class ServiceLogging
             }
         });
 
-        return logger
+        var configuration = logger
             .MinimumLevel.Information()
             .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
             .MinimumLevel.Override("System", LogEventLevel.Warning)
@@ -46,11 +49,14 @@ public static class ServiceLogging
             .Enrich.WithProperty(LogTemplateProperties.ServiceType, "dotnet")
             .Enrich.WithProperty(LogTemplateProperties.ServiceEnvironment, environmentName)
             .Enrich.WithProperty(LogTemplateProperties.ServiceNodeName, Environment.MachineName)
-            .Enrich.WithProperty(LogTemplateProperties.ServiceVersion,
-                configuration["Service:Version"] ?? Assembly.GetEntryAssembly()?
-                    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown")
-            .Enrich.WithProperty(LogTemplateProperties.EventDataset, "paymentagent.application")
-            .WriteTo.Async(sink => sink.Console(formatter), bufferSize: 10000, blockWhenFull: true);
+            .Enrich.WithProperty(LogTemplateProperties.ServiceVersion, serviceVersion)
+            .Enrich.WithProperty(LogTemplateProperties.EventDataset, "paymentagent.application");
+        if (!string.IsNullOrEmpty(sourceRevision))
+        {
+            configuration.Enrich.WithProperty("ServiceRevision", sourceRevision);
+        }
+
+        return configuration.WriteTo.Async(sink => sink.Console(formatter), bufferSize: 10000, blockWhenFull: true);
     }
 }
 

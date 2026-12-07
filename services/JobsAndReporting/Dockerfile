@@ -1,10 +1,11 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
 WORKDIR /src
-COPY JobsAndReporting.csproj ./
+COPY JobsAndReporting.csproj Version.props ./
 RUN dotnet restore "JobsAndReporting.csproj"
 COPY . .
-ARG SERVICE_VERSION=1.0.0
-RUN dotnet publish "JobsAndReporting.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false /p:InformationalVersion="$SERVICE_VERSION"
+ARG SOURCE_REVISION
+ARG SERVICE_VERSION=0.1.0
+RUN dotnet publish "JobsAndReporting.csproj" -c Release --no-restore -o /app/publish /p:UseAppHost=false /p:SourceRevisionId="$SOURCE_REVISION" /p:Version="$SERVICE_VERSION"
 
 FROM mcr.microsoft.com/dotnet/runtime:10.0-noble AS final
 WORKDIR /app

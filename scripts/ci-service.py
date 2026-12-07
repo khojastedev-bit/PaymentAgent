@@ -117,6 +117,7 @@ def smoke(options):
         docker("run", "--detach", "--init", "--network", "none", "--cap-drop", "ALL",
                "--security-opt", "no-new-privileges:true", "--name", container,
                "--env", "DOTNET_ENVIRONMENT=" + environment,
+               "--env", "Service__Version=9.9.9-invalid-override",
                "--env", "ASPNETCORE_ENVIRONMENT=" + environment, options.image)
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
@@ -147,7 +148,8 @@ def smoke(options):
             expected = {
                 "service.name": service["project"],
                 "service.environment": environment,
-                "service.version": options.revision,
+                "service.version": options.version,
+                "labels.ServiceRevision": options.revision,
                 "event.dataset": "paymentagent.application"
             }
             for path, value in expected.items():
@@ -201,11 +203,12 @@ def main():
     parser.add_argument("--environment", required=True, choices=ENVIRONMENTS)
     parser.add_argument("--image")
     parser.add_argument("--revision")
+    parser.add_argument("--version")
     options = parser.parse_args()
     if options.command in {"smoke", "record"} and not options.image:
         parser.error("--image is required")
-    if options.command == "smoke" and not options.revision:
-        parser.error("--revision is required")
+    if options.command == "smoke" and (not options.revision or not options.version):
+        parser.error("--revision and --version are required")
     {"settings": settings, "smoke": smoke, "record": record}[options.command](options)
 
 

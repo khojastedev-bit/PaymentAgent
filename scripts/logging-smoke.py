@@ -66,7 +66,7 @@ def validate(event, service, status, exception=False):
     assert field(event, "event.action") == "http.request.completed", event
     assert field(event, "service.name") == service, event
     assert field(event, "service.environment") == "Production", event
-    assert field(event, "service.version"), event
+    assert field(event, "service.version") == "0.1.0", event
     assert field(event, "host.name"), event
     assert field(event, "process.pid"), event
     assert field(event, "process.thread.id"), event

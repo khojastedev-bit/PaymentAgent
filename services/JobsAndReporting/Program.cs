@@ -2,8 +2,7 @@ using JobsAndReporting;
 using PaymentAgent.Observability;
 using Serilog;
 
-var bootstrapConfiguration = new ConfigurationBuilder().AddEnvironmentVariables().Build();
-Log.Logger = ServiceLogging.Configure(new LoggerConfiguration(), bootstrapConfiguration, "JobsAndReporting",
+Log.Logger = ServiceLogging.Configure(new LoggerConfiguration(), "JobsAndReporting",
     Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production").CreateBootstrapLogger();
 
 try
@@ -11,7 +10,7 @@ try
     var builder = Host.CreateApplicationBuilder(args);
     builder.Logging.ClearProviders();
     builder.Services.AddSerilog((_, logger) =>
-        ServiceLogging.Configure(logger, builder.Configuration, "JobsAndReporting", builder.Environment.EnvironmentName));
+        ServiceLogging.Configure(logger, "JobsAndReporting", builder.Environment.EnvironmentName));
     builder.Services.AddHostedService<Worker>();
 
     await builder.Build().RunAsync();
