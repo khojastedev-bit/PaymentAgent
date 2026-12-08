@@ -1,5 +1,11 @@
 [
   {
+    "id": "knowledebase",
+    "path": "services/Knowledebase",
+    "project": "Knowledebase",
+    "http": true
+  },
+  {
     "id": "public-api",
     "path": "services/PublicApi",
     "project": "PublicApi",
