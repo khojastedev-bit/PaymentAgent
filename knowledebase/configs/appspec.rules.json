@@ -1,0 +1,16 @@
+{
+  "requiredNodes": [
+    "public-api", "admin-web", "order-management", "policy-management", "common",
+    "notification", "identity-provider", "jobs-and-reporting", "knowledebase",
+    "bank-integration", "bank-a-acl", "bank-b-acl", "bank-a-simulator", "bank-b-simulator"
+  ],
+  "requiredRelationshipFields": ["id", "source", "target", "type", "label", "dataModel", "role", "delivery", "evidence"],
+  "nodesWithoutEdges": ["postgres", "redis", "kafka"],
+  "placeholderKinds": ["database", "cache", "broker"],
+  "requiredDetails": {
+    "http": ["evidence"],
+    "console": ["evidence"],
+    "logs": ["evidence"],
+    "telemetry": ["evidence"]
+  }
+}

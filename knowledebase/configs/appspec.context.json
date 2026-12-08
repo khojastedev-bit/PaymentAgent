@@ -1,0 +1,16 @@
+{
+  "title": "PaymentAgent C4 — current implementation",
+  "system": {
+    "id": "paymentagent-system",
+    "label": "PaymentAgent",
+    "caption": "Software system / development scaffold",
+    "description": "Independently built .NET services with read-only bank diagnostics, local bank simulators, an admin scaffold, and centralized application logs. Payment processing and real bank connectivity are planned, not implemented."
+  },
+  "actors": ["client"],
+  "external": [],
+  "sections": {
+    "actors": "People using the current scaffold",
+    "system": "PaymentAgent development system",
+    "external": "No implemented external bank connection"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "classes": {
+    "bank-integration": {
+      "http": {
+        "callers": { "CorrelationHandler": ["SendAsync"] },
+        "handlers": { "Program": [] }
+      }
+    },
+    "bank-a-acl": {
+      "http": {
+        "callers": { "CorrelationHandler": ["SendAsync"] },
+        "handlers": { "Program": [] }
+      }
+    },
+    "bank-b-acl": {
+      "http": {
+        "callers": { "CorrelationHandler": ["SendAsync"] },
+        "handlers": { "Program": [] }
+      }
+    },
+    "bank-a-simulator": { "http": { "handlers": { "Program": [] } } },
+    "bank-b-simulator": { "http": { "handlers": { "Program": [] } } },
+    "public-api": { "http": { "handlers": { "Program": [] } } },
+    "admin-web": { "http": { "handlers": { "Program": [] } } }
+  }
+}

@@ -11,6 +11,7 @@ Documentation is maintained in English for international integration, engineerin
 | Guide | Audience and scope |
 | --- | --- |
 | [README.md](README.md) | Product context, service boundaries, local setup, and diagnostic contracts |
+| [C4 catalog](knowledebase/README.md) | Interactive Context, Container, Component, and Code views using ServiceCatalog |
 | [OBSERVABILITY.md](OBSERVABILITY.md) | Request logging, exception handling, correlation, Elasticsearch, Filebeat, and Kibana |
 | [CI-CD.md](CI-CD.md) | Independent GitHub Actions pipelines, five environments, image publication, and validation |
 
