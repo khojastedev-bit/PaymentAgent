@@ -1,0 +1,6 @@
+{
+  "title": "PaymentAgent C4",
+  "description": "Implemented development architecture, reviewed December 8, 2026 at f5c2da7. Four C4 levels; business scaffolds and optional infrastructure are identified explicitly.",
+  "order": 0,
+  "types": ["c4"]
+}

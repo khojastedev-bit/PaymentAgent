@@ -1,0 +1,18 @@
+{
+  "nodeTypes": {
+    "person": { "label": "Engineer / operator", "shape": "person", "fill": "#e0f2fe", "stroke": "#0284c7" },
+    "service": { "label": ".NET 10 service", "shape": "rounded", "fill": "#dbeafe", "stroke": "#2563eb" },
+    "agent": { "label": "Observability process", "shape": "rounded", "fill": "#ccfbf1", "stroke": "#0f766e" },
+    "dashboard": { "label": "Log UI", "shape": "box", "fill": "#ccfbf1", "stroke": "#0f766e" },
+    "log-store": { "label": "Host log files", "shape": "cylinder", "fill": "#fef3c7", "stroke": "#b45309" },
+    "database": { "label": "Data store", "shape": "cylinder", "fill": "#fef3c7", "stroke": "#b45309" },
+    "cache": { "label": "Optional cache", "shape": "cylinder", "fill": "#f3e8ff", "stroke": "#9333ea" },
+    "broker": { "label": "Optional message broker", "shape": "hexagon", "fill": "#f3e8ff", "stroke": "#9333ea" }
+  },
+  "edgeTypes": {
+    "http": { "label": "Implemented application HTTP", "short": "HTTP", "color": "#2563eb", "line": "solid" },
+    "console": { "label": "Operator UI over HTTP", "short": "UI", "color": "#0284c7", "line": "solid" },
+    "logs": { "label": "ECS log collection", "short": "Logs", "color": "#0f766e", "line": "solid" },
+    "telemetry": { "label": "Observability HTTP", "short": "Telemetry", "color": "#b45309", "line": "solid" }
+  }
+}

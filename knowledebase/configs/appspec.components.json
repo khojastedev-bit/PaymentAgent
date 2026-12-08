@@ -1,0 +1,18 @@
+{
+  "nodes": [
+    { "id": "bank-integration.runtime", "label": "Diagnostic HTTP API and bank client", "group": "bank-integration" },
+    { "id": "bank-a-acl.runtime", "label": "Bank A HTTP API and simulator client", "group": "bank-a-acl" },
+    { "id": "bank-b-acl.runtime", "label": "Bank B HTTP API and simulator client", "group": "bank-b-acl" },
+    { "id": "bank-a-simulator.runtime", "label": "Bank A mock HTTP API", "group": "bank-a-simulator" },
+    { "id": "bank-b-simulator.runtime", "label": "Bank B mock HTTP API", "group": "bank-b-simulator" },
+    { "id": "public-api.runtime", "label": "Liveness HTTP API", "group": "public-api" },
+    { "id": "admin-web.runtime", "label": "Blazor SSR HTTP runtime", "group": "admin-web" },
+    { "id": "order-management.runtime", "label": "Liveness HTTP API", "group": "order-management" },
+    { "id": "policy-management.runtime", "label": "Liveness HTTP API", "group": "policy-management" },
+    { "id": "common.runtime", "label": "Liveness HTTP API", "group": "common" },
+    { "id": "notification.runtime", "label": "Liveness HTTP API", "group": "notification" },
+    { "id": "identity-provider.runtime", "label": "Liveness HTTP API", "group": "identity-provider" },
+    { "id": "knowledebase.runtime", "label": "Liveness HTTP API", "group": "knowledebase" },
+    { "id": "jobs-and-reporting.runtime", "label": "Generic Host Worker lifecycle", "group": "jobs-and-reporting" }
+  ]
+}
