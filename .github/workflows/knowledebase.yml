@@ -1,0 +1,60 @@
+name: Knowledebase
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'services/Knowledebase/**'
+      - '.github/**'
+      - '**/*.md'
+      - 'ci/**'
+      - 'scripts/*.py'
+      - 'scripts/sync-observability.ps1'
+      - 'observability/dotnet/**'
+      - 'compose.yaml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'services/Knowledebase/**'
+      - '.github/**'
+      - '**/*.md'
+      - 'ci/**'
+      - 'scripts/*.py'
+      - 'scripts/sync-observability.ps1'
+      - 'observability/dotnet/**'
+      - 'compose.yaml'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Build on develop or promote an existing release
+        type: choice
+        required: true
+        default: local
+        options: [local, develop, stage, Preproduction, Production]
+
+      release-tag:
+        description: 'Existing service/vX.Y.Z tag (required for promotion)'
+        type: string
+        default: ''
+
+permissions: {}
+
+jobs:
+  validation:
+    if: github.event_name == 'push' && github.ref_name == 'main' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && inputs.environment == 'local'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_service-pipeline.yml
+    with:
+      service: knowledebase
+      environment: local
+  publication:
+    if: github.event_name == 'push' && github.ref_name == 'develop' || github.event_name == 'workflow_dispatch' && inputs.environment != 'local'
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/_service-pipeline.yml
+    with:
+      service: knowledebase
+      environment: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'develop' }}
+      release-tag: ${{ inputs.release-tag || '' }}

@@ -11,6 +11,13 @@ x-application-environment: &application-environment
   ASPNETCORE_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-Local}
 
 services:
+  knowledebase:
+    build:
+      context: ./services/Knowledebase
+    environment: *application-environment
+    logging: *application-logging
+    init: true
+
   public-api:
     build:
       context: ./services/PublicApi
